@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap — Peer Skill Exchange &amp; Time-Credit Platform</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">SS</div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">SkillSwap</h1>
+            <button type="button" id="roll-badge-btn" class="roll-badge"
+              title="Click to set or update your Roll Number">
+              Roll No: <span id="roll-number-display">2601070064</span>
+            </button>
+          </div>
+          <p class="brand-subtitle">Peer Skill Exchange &amp; Time-Credit Platform</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="member-switcher">
+          <label for="member-select" class="sr-only">Active Demo Member</label>
+          <span class="switcher-label">Active Member</span>
+          <select id="member-select" class="select-input"></select>
+        </div>
+
+        <div class="member-pills" aria-label="Member quick stats">
+          <span class="stat-pill stat-pill-credit" id="header-balance-pill">10 credits</span>
+          <span class="stat-pill" id="header-active-pill">0/3 booked</span>
+        </div>
+
+        <button type="button" id="theme-toggle" class="btn btn-ghost" aria-label="Toggle dark mode">
+          Dark Mode
+        </button>
+        <button type="button" id="reset-demo-btn" class="btn btn-outline-danger">
+          Reset Demo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="landing-strip">
+    <div class="container landing-strip-inner">
+      <div>
+        <p class="landing-kicker">Teach one hour. Learn one hour. Keep every credit honest.</p>
+        <p class="landing-rules">
+          Every new member starts with <strong>10 credits</strong> · Max <strong>3 active bookings</strong> ·
+          Cancel <strong>2+ hrs ahead</strong> for 100% refund, or <strong>&lt;2 hrs</strong> for 50% (rounded down).
+        </p>
+      </div>
+      <div class="landing-meta">
+        <span class="meta-chip">Roll No: <strong id="landing-roll-number">2601070064</strong></span>
+        <span class="meta-chip">
+          Live Link:
+          <a id="landing-deployed-link" class="deployed-link hidden" href="#" target="_blank" rel="noopener noreferrer"></a>
+          <button type="button" id="deployed-url-btn" class="inline-link-btn">Set Deployed Link</button>
+        </span>
+        <span class="meta-chip" id="live-clock-chip">Local time</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="nav-bar" aria-label="Primary modules">
+    <div class="container nav-inner">
+      <button type="button" class="nav-tab active" data-view="marketplace">
+        Skill Marketplace
+      </button>
+      <button type="button" class="nav-tab" data-view="wallet">
+        Credit Wallet
+      </button>
+      <button type="button" class="nav-tab" data-view="sessions">
+        My Sessions <span class="tab-badge" id="nav-sessions-badge">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="mentor">
+        Mentor Desk <span class="tab-badge" id="nav-mentor-badge">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <div id="global-feedback" class="feedback-banner hidden" role="status" aria-live="polite"></div>
+    <div id="view-root"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>SkillSwap · Peer Time-Credit Exchange (LocalStorage Persistence)</span>
+      <span>
+        Student Roll No: <strong id="footer-roll-number">2601070064</strong>
+        · Live Link: <a id="footer-deployed-link" class="deployed-link" href="#" target="_blank" rel="noopener noreferrer">Not deployed yet</a>
+      </span>
+    </div>
+  </footer>
+
+  <!-- Booking Modal -->
+  <div id="booking-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+    aria-labelledby="booking-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-category" id="modal-offer-category"></span>
+          <h2 id="booking-modal-title" class="modal-title">Book Session</h2>
+          <p id="modal-offer-meta" class="modal-subtitle"></p>
+        </div>
+        <button type="button" id="close-booking-modal" class="btn btn-ghost btn-icon" aria-label="Close booking dialog">
+          ✕
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-offer-desc" class="modal-desc"></p>
+        <div id="modal-feedback" class="feedback-banner hidden" role="alert"></div>
+        <h3 class="section-mini-title">Select a Time Slot (Next 7 Days)</h3>
+        <div id="modal-slots-list" class="slots-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rating Modal -->
+  <div id="rating-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+    aria-labelledby="rating-modal-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="rating-modal-title" class="modal-title">Rate Completed Session</h2>
+          <p id="rating-modal-subtitle" class="modal-subtitle"></p>
+        </div>
+        <button type="button" id="close-rating-modal" class="btn btn-ghost btn-icon" aria-label="Close rating dialog">
+          ✕
+        </button>
+      </div>
+      <form id="rating-form" class="modal-body">
+        <div id="rating-modal-feedback" class="feedback-banner hidden" role="alert"></div>
+        <div class="form-group">
+          <label for="rating-select">Rating (1 to 5 stars)</label>
+          <select id="rating-select" class="select-input" required>
+            <option value="5">5 ★ — Excellent</option>
+            <option value="4">4 ★ — Very Good</option>
+            <option value="3">3 ★ — Good</option>
+            <option value="2">2 ★ — Fair</option>
+            <option value="1">1 ★ — Needs Improvement</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="rating-note">Short Review Note (Optional)</label>
+          <textarea id="rating-note" class="text-input" rows="3" maxlength="240"
+            placeholder="What did you learn or appreciate?"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancel-rating-btn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Rating</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Roll Number Modal -->
+  <div id="roll-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="roll-modal-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="roll-modal-title" class="modal-title">Set Student Roll Number</h2>
+          <p class="modal-subtitle">Displayed clearly on the SkillSwap landing page.</p>
+        </div>
+        <button type="button" id="close-roll-modal" class="btn btn-ghost btn-icon"
+          aria-label="Close roll number dialog">
+          ✕
+        </button>
+      </div>
+      <form id="roll-form" class="modal-body">
+        <div class="form-group">
+          <label for="roll-input">Your Roll Number</label>
+          <input type="text" id="roll-input" class="text-input" placeholder="e.g., 2601070064" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancel-roll-btn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Roll Number</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Deployed Link Modal -->
+  <div id="deployed-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deployed-modal-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div>
+          <h2 id="deployed-modal-title" class="modal-title">Set Deployed Live Link</h2>
+          <p class="modal-subtitle">Auto-detected when hosted online, or paste your public URL here.</p>
+        </div>
+        <button type="button" id="close-deployed-modal" class="btn btn-ghost btn-icon"
+          aria-label="Close deployed link dialog">
+          ✕
+        </button>
+      </div>
+      <form id="deployed-form" class="modal-body">
+        <div class="form-group">
+          <label for="deployed-input">Public Deployed URL</label>
+          <input type="url" id="deployed-input" class="text-input" placeholder="https://your-app.netlify.app" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancel-deployed-btn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Live Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+
+</html>
